@@ -1,0 +1,16 @@
+[
+  {
+    "file": "ftps96.c",
+    "arguments": [
+      "gcc",
+      "-I/opt/homebrew/opt/openssl@3/include",
+      "-Wall",
+      "-g",
+      "ftps96.c",
+      "-o",
+      "ftps96"
+    ],
+    "directory": "/Users/lise/ftps-app",
+    "output": "ftps96"
+  }
+]
