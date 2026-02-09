@@ -1,5 +1,7 @@
 /* FTPS 96 */
 /* a minimal FTPS implementation in C in the spirit of '96*/
+/* (C) 2026 Isaac Roll with MIT License */
+/* github.com/iroll/ftps96 */
 
 #include <ctype.h>
 #include <stdio.h>
@@ -9,6 +11,7 @@
 #include <errno.h>
 #include <netdb.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <sys/types.h>
 #include <arpa/inet.h>
@@ -133,11 +136,18 @@ static void exec_data_cmd(int (*cmd_fn)(io_t *, ftp_response_t *, const char *),
         }
     }
 
-    // 2.5. Get file size for RETR progress tracking
+    // 2.5. Get file size for progress tracking
     long total_size = -1;
-    if (strcmp(name, "RETR") == 0) {  // <-- Only call SIZE if command is RETR
+    if (strcmp(name, "RETR") == 0) {
         if (cmd_size(control_io, resp, arg) == 0 && resp->code == 213) {
-            total_size = atol(resp->line + 4);
+            // Parse size from response: "213 1234567"
+            total_size = atol(resp->line + 4);  // Skip "213 "
+        }
+    } else if (strcmp(name, "STOR") == 0 && local_file) {
+        // For STOR - get local file size for progress
+        struct stat st;
+        if (fstat(fileno(local_file), &st) == 0) {
+            total_size = st.st_size;
         }
     }
 
