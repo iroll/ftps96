@@ -1,8 +1,11 @@
 #include "ftp_commands.h"
+#include "local_commands.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+
+extern long rest_position;
 
 /**********
 / FTP PROTOCOL FUNCTIONS
@@ -290,6 +293,27 @@ int cmd_retr(io_t *io, ftp_response_t *resp, const char *arg) {
     
     if (ftp_send_cmd(io, buf, arg) < 0) return -1;
     return ftp_read_response(io, resp, arg);
+}
+
+// REST - Resume download (wrapper: LSIZE locally, REST to server, sets rest_position)
+int cmd_rest(io_t *io, ftp_response_t *resp, const char *arg) {
+    if (!arg || strlen(arg) == 0) {
+        printf("REST requires a local filename\n");
+        return -1;
+    }
+    
+    // Get local file size
+    if (cmd_lsize(io, resp, arg) < 0 || rest_position <= 0) {
+        printf("Cannot resume - local file not found or empty\n");
+        return -1;
+    }
+    
+    // Send REST command to server with the position
+    char buf[FTP_BUFSZ];
+    snprintf(buf, sizeof(buf), "REST %ld\r\n", rest_position);
+    
+    if (ftp_send_cmd(io, buf, NULL) < 0) return -1;
+    return ftp_read_response(io, resp, NULL);
 }
 
 // STOR - Store a local file onto the server

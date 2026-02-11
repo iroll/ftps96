@@ -6,6 +6,8 @@
 #include <sys/stat.h>
 #include <errno.h>
 
+extern long rest_position;
+
 /* LCWD - Change local working directory */
 int cmd_lcwd(io_t *io, ftp_response_t *resp, const char *path) {
     (void)io;
@@ -113,5 +115,26 @@ int cmd_llist(io_t *io, ftp_response_t *resp, const char *arg) {
     }
     
     closedir(dir);
+    return 0;
+}
+
+/* LSIZE - Determine size of local file */
+int cmd_lsize(io_t *io, ftp_response_t *resp, const char *filename) {
+    (void)io;
+    (void)resp;
+    
+    if (!filename || strlen(filename) == 0) {
+        printf("LSIZE requires a filename\n");
+        return -1;
+    }
+    
+    struct stat st;
+    if (stat(filename, &st) < 0) {
+        perror("LSIZE failed");
+        return -1;
+    }
+    
+    printf("%ld\n", (long)st.st_size);
+    rest_position = (long)st.st_size;
     return 0;
 }

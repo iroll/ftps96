@@ -1,4 +1,6 @@
 *.o
-compile_commands.json
+*.json
 .vscode/
 ftps96.dSYM/
+
+

@@ -2,6 +2,7 @@
 /* a minimal FTPS implementation in C in the spirit of '96*/
 /* (C) 2026 Isaac Roll with MIT License */
 /* github.com/iroll/ftps96 */
+/* 0.9.1 */
 
 #include <ctype.h>
 #include <stdio.h>
@@ -27,6 +28,8 @@
 #include "autocomplete.h"
 #include "ftp_commands.h"
 #include "local_commands.h"
+
+long rest_position = 0;
 
 /* COMMAND DISPATCH TABLE */
 
@@ -61,7 +64,9 @@ static ftp_cmd_entry_t cmd_table[] = {
     {"LMKD",  CMD_CONTROL, cmd_lmkd},
     {"LRMD",  CMD_CONTROL, cmd_lrmd},
     {"LLIST", CMD_CONTROL, cmd_llist},
+    {"LSIZE",  CMD_CONTROL, cmd_lsize},
     {"LIST", CMD_DATA,    cmd_list},
+    {"REST", CMD_CONTROL, cmd_rest},
     {"RETR", CMD_DATA,    cmd_retr}, 
     {"STOR", CMD_DATA,    cmd_stor},
     {"QUIT", CMD_EXIT,    cmd_quit},
@@ -126,7 +131,12 @@ static void exec_data_cmd(int (*cmd_fn)(io_t *, ftp_response_t *, const char *),
     // 1. File handling
     // Open local file for writing if RETR command
     if (strcmp(name, "RETR") == 0) {
-        local_file = fopen(arg, "wb");
+        if (rest_position > 0) {
+            local_file = fopen(arg, "ab");  // Append mode for resume
+            printf("Resuming download from byte %ld\n", rest_position);
+        } else {
+            local_file = fopen(arg, "wb");  // Write mode for new download
+        }
     } else if (strcmp(name, "STOR") == 0) {
         local_file = fopen(arg, "rb");
         if (!local_file) {
@@ -256,6 +266,9 @@ static void exec_data_cmd(int (*cmd_fn)(io_t *, ftp_response_t *, const char *),
     
     // Read completion response
     ftp_read_response(control_io, resp, NULL);
+    
+    // Clear REST position after transfer
+    rest_position = 0;
 }
 
 // Dispatch Command

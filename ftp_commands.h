@@ -37,6 +37,7 @@ int cmd_help(io_t *io, ftp_response_t *resp, const char *arg);
 int cmd_noop(io_t *io, ftp_response_t *resp, const char *arg);
 int cmd_mkd(io_t *io, ftp_response_t *resp, const char *arg);
 int cmd_pwd(io_t *io, ftp_response_t *resp, const char *arg);
+int cmd_rest(io_t *io, ftp_response_t *resp, const char *arg);
 int cmd_rmd(io_t *io, ftp_response_t *resp, const char *arg);
 int cmd_rnfr(io_t *io, ftp_response_t *resp, const char *arg);
 int cmd_rnto(io_t *io, ftp_response_t *resp, const char *arg);
