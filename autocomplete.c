@@ -71,6 +71,19 @@ void autocomplete_cache_filenames(const char *list_output) {
             continue;
         }
         
+        // Skip lines that don't look like file entries
+        // Unix: starts with file type + permission bit (e.g., "dr", "-r", "lr")
+        // DOS: starts with two digits (e.g., "01", "12")
+        int is_unix = (line[0] == '-' || line[0] == 'd' || line[0] == 'l' || 
+                       line[0] == 'b' || line[0] == 'c' || line[0] == 'p' || line[0] == 's') &&
+                      (line[1] == 'r' || line[1] == '-');
+        int is_dos = isdigit(line[0]) && isdigit(line[1]);
+        
+        if (!is_unix && !is_dos) {
+            line = strtok(NULL, "\n");
+            continue;
+        }
+                
         // Count fields in this line
         const char *p = line;
         int field_count = 0;
@@ -106,6 +119,17 @@ void autocomplete_cache_filenames(const char *list_output) {
     line = strtok(buf, "\n");
     while (line && num_cached < 256) {
         if (line[0] == '\0') {
+            line = strtok(NULL, "\n");
+            continue;
+        }
+        
+        // Same filtering as pass 1
+        int is_unix = (line[0] == '-' || line[0] == 'd' || line[0] == 'l' || 
+                       line[0] == 'b' || line[0] == 'c' || line[0] == 'p' || line[0] == 's') &&
+                      (line[1] == 'r' || line[1] == '-');
+        int is_dos = isdigit(line[0]) && isdigit(line[1]);
+        
+        if (!is_unix && !is_dos) {
             line = strtok(NULL, "\n");
             continue;
         }
